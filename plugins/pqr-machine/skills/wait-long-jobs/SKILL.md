@@ -1,13 +1,15 @@
 ---
 name: wait-long-jobs
-description: "Time any download, model or weights pull, install, big build or render that runs over 10 s: measure the rate once, wait once for the end, look once. Also in every brief to a subagent that downloads. Not for jobs under 10 s."
+description: "Any job over 10 s, local or remote: download, install, build, render, or a CLI/API/MCP job computed elsewhere. Estimate once, wait once, look once; never ping for status. Also in briefs to subagents that start one."
 allowed-tools: Read Bash
 ---
 
 # wait-long-jobs
 
 Each look at a running job re-reads the whole conversation and costs tokens; a
-job that waits costs none. Agents that polled model downloads spent almost as
+job that waits costs none. A loop inside one command (a script that sleeps and
+checks by itself, then returns once) also costs none: what costs is every
+return to the conversation. Agents that polled model downloads spent almost as
 many tokens as the downloads were worth. So: measure once, wait once, look once.
 
 ## Start quiet
@@ -39,6 +41,24 @@ later, once. It is normally done. If not, treat it as large.
 
 Several jobs at once: wait once for the longest ETA.
 
+## Remote job (CLI, API, MCP)
+
+A job computed elsewhere (a cloud render, a paid generation, a remote build, an
+MCP tool that starts work) is waited for the same way:
+
+1. If the call blocks until the result comes back, await it with a timeout
+   above its usual duration. Nothing else.
+2. If it returns a job id, take the ETA from the service (an ETA or queue field,
+   the model's usual time, the last run of the same job) and wait once for it.
+   Then check the status once. Not done: estimate again and wait once more.
+3. If the service offers a blocking wait, a `--wait` flag, a webhook or a
+   notification, use it instead of status checks.
+4. If status checks cannot be avoided, put them in **one** command: a script
+   that checks every 15 to 60 s by itself and returns only on done, failed or a
+   ceiling time, with one line of result. Never a status call per turn.
+
+Several remote jobs at once: one script waits for all of them and returns once.
+
 ## A job that does not run
 
 A job that waits without running (queued, locked, out of RAM, no progress in
@@ -47,8 +67,9 @@ the 10 s) is named in one line at once, with the reason, to the owner.
 ## In a brief to a subagent
 
 A brief that downloads or installs names this skill (`wait-long-jobs`) and
-repeats the rule: quiet start, output in a file, one measure at 10 s, one wait
-for the ETA, one look at the end.
+repeats the rule: quiet start, output in a file, one measure at 10 s (or the
+service's ETA for a remote job), one wait for the ETA, one look at the end; any
+unavoidable status checks inside one command that returns once.
 
 ## Boundary
 
