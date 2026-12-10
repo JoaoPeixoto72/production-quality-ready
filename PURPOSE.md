@@ -42,9 +42,9 @@ verified.
 Every skill wakes when its `description` matches the task. None
 invokes another.
 
-It ships as six plugins in one marketplace: a base every project
-installs, whose skills hand work to each other, and five that depend on it,
-one per kind of project. A project pays context only for the descriptions
+It ships as seven plugins in one marketplace: a base every project
+installs, whose skills hand work to each other, five that depend on it,
+one per kind of project, and one for the machine (`pqr-machine`), installed at user scope and depending on nothing. A project pays context only for the descriptions
 of what it installs:
 
 | Plugin | Skills |
@@ -55,6 +55,7 @@ of what it installs:
 | `pqr-ui-system` | `ui-system` |
 | `pqr-process` | `spec`, `grill`, `map`, `slice`, `triage`, `diagnose`, `improve`, `handoff` |
 | `pqr-security-hunt` | `security-hunt` |
+| `pqr-machine` | `wait-long-jobs` |
 
 ---
 
@@ -180,7 +181,7 @@ resolve `NOT_APPLICABLE/platform`. This is how one plugin serves a
 Cloudflare Worker and a Tauri binary without inventing rules for either.
 
 Some skills are not owners of a subject: `verify` and
-`drive-app-window` are proof capabilities; `ship` executes what
+`drive-app-window` are proof capabilities; `wait-long-jobs` (`pqr-machine`) times a wait on a long job and touches no project; `ship` executes what
 `release-audit` and `verify` rule on;
 `start-work`/`review-change`/`close-work` are the work cadence; `grill` is
 the interview and `handoff` the package; and `bootstrap-project` is the

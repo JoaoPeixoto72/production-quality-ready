@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wait Long Jobs"
+  short_description: "Measure a download once, wait once, look once"

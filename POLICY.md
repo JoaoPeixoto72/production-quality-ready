@@ -1,10 +1,11 @@
 # POLICY — the `production-quality-ready` marketplace
 
-Governance of the six plugins: `production-quality-ready` (the base:
+Governance of the seven plugins: `production-quality-ready` (the base:
 `bootstrap-project` with the cycle rules and adapter contracts, the audit
 owners, `ship`, `CONTRACTS.md`, the runner and the gates) and the five that
 depend on it, one per kind of project: `pqr-website`, `pqr-desktop`,
-`pqr-ui-system`, `pqr-process` and `pqr-security-hunt`. **Authoritative** on: who owns which subject, when a
+`pqr-ui-system`, `pqr-process` and `pqr-security-hunt`; and `pqr-machine`, which
+stands alone at user scope. **Authoritative** on: who owns which subject, when a
 skill activates, how it composes with a local adapter, how conflicts
 between owners are resolved.
 
@@ -146,6 +147,7 @@ Consequence: an owner can run alone. Nightly CI running only
 | Skill | Purpose |
 |---|---|
 | `drive-app-window` | Technical capability (Win32/WebView2). *Used* to prove a change on desktop; emits artefacts, not verdicts. |
+| `wait-long-jobs` | Machine habit (`pqr-machine`, user scope). Times a wait on a download, install, build or render; touches no project and closes no check. |
 | `bootstrap-project` | Generator. Writes `gates.json` and the project's cycle skills. Not an auditor. |
 | `spec` | Writer of requirements. Writes the spec file; closes no check. |
 | `diagnose` | Finder of causes. Writes the reproduction and the regression test, and fixes at the cause; closes no check. |

@@ -15,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLUGINS = ROOT / "plugins"
 BASE = "production-quality-ready"
-OTHERS = sorted(p.name for p in PLUGINS.iterdir() if p.is_dir() and p.name != BASE)
+STANDALONE = "pqr-machine"  # for the machine, at user scope: depends on nothing
+OTHERS = sorted(p.name for p in PLUGINS.iterdir() if p.is_dir() and p.name not in (BASE, STANDALONE))
 
 
 def manifest(name: str) -> dict:
@@ -112,8 +113,9 @@ class InstalledByTheHost(unittest.TestCase):
 class Islands(unittest.TestCase):
     """The base stands alone; each other plugin brings it and nothing else."""
 
-    def test_only_the_base_has_no_dependency(self):
+    def test_only_the_base_and_the_machine_plugin_have_no_dependency(self):
         self.assertNotIn("dependencies", manifest(BASE))
+        self.assertNotIn("dependencies", manifest(STANDALONE))
         for name in OTHERS:
             with self.subTest(plugin=name):
                 self.assertEqual(manifest(name).get("dependencies"), [BASE])
@@ -123,12 +125,12 @@ class Islands(unittest.TestCase):
         versions = {"plugin.json": json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))["version"],
                     "marketplace": market["metadata"]["version"]}
         versions.update({f"marketplace:{p['name']}": p["version"] for p in market["plugins"]})
-        versions.update({name: manifest(name)["version"] for name in (BASE, *OTHERS)})
+        versions.update({name: manifest(name)["version"] for name in (BASE, STANDALONE, *OTHERS)})
         self.assertEqual(len(set(versions.values())), 1, versions)
 
     def test_the_marketplace_lists_the_plugin_folders(self):
         market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(p["name"] for p in market["plugins"]), sorted([BASE, *OTHERS]))
+        self.assertEqual(sorted(p["name"] for p in market["plugins"]), sorted([BASE, STANDALONE, *OTHERS]))
         for p in market["plugins"]:
             with self.subTest(plugin=p["name"]):
                 self.assertEqual(p["source"], f"./plugins/{p['name']}")
