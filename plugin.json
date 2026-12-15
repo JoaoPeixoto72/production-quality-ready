@@ -1,5 +1,5 @@
 {
   "name": "production-quality-ready",
-  "version": "5.5.2",
+  "version": "5.5.3",
   "description": "Marketplace of seven plugins (the base, plus website, desktop, ui-system, process and security-hunt by kind of project, and machine for the user scope); see plugins/."
 }

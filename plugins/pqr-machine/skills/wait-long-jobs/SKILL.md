@@ -15,8 +15,25 @@ many tokens as the downloads were worth. So: measure once, wait once, look once.
 ## Start quiet
 
 Start the job with its progress bars off and its output in a file
-(`<cmd> > "$TMP/job.log" 2>&1`), or as a background task of the harness. The
-progress never streams into the conversation.
+(`<cmd> > "$TMP/job.log" 2>&1`). The progress never streams into the
+conversation.
+
+## One return, not three
+
+Every event that reaches the conversation is a return, and a return re-reads
+it all: the end of a background task and the end of a subagent each wake it,
+even when nothing is checked. A test of this rule (15-12-2026) came back three
+times instead of once: the subagent beside the wait ended, then the job's
+background task ended, then the script that waited.
+
+- A job that ends within one call (under about 9 min) is started and waited
+  for **inside that one call or script**, not sent to the background: the
+  call's own return is the one look.
+- A longer job goes to the background, and its end notification **is** the
+  one look: no sleep-and-check in between.
+- Nothing else runs beside a wait that would end on its own and wake the
+  conversation (a subagent, a second background task): start it before, or
+  put it in the same script and return everything together.
 
 ## Small job
 
