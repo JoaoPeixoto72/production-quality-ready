@@ -1,6 +1,6 @@
 ---
 name: wait-long-jobs
-description: "Any job over 10 s, local or remote: download, install, build, render, or a CLI/API/MCP job computed elsewhere. Estimate once, wait once, look once; never ping for status. Also in briefs to subagents that start one."
+description: "Use BEFORE starting, delegating or awaiting any job over 10 s: download, install, build, render, paid or remote generation, a subagent that runs one. Estimate once, wait once, look once. Hooks also inject the rule at every start."
 allowed-tools: Read Bash
 ---
 
@@ -70,6 +70,14 @@ A brief that downloads or installs names this skill (`wait-long-jobs`) and
 repeats the rule: quiet start, output in a file, one measure at 10 s (or the
 service's ETA for a remote job), one wait for the ETA, one look at the end; any
 unavoidable status checks inside one command that returns once.
+
+## How it comes in by itself
+
+A skill is loaded only when the model thinks of it, and a session that
+launched long renders through subagents forgot to name it in their briefs
+(15-12-2026). So the plugin's `hooks/hooks.json` adds the short rule at the
+start of every session (SessionStart) and of every subagent (SubagentStart);
+the text is in `hooks/sessao.json` and `hooks/agente.json`, the same in both.
 
 ## Boundary
 

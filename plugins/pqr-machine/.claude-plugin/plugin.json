@@ -1,6 +1,6 @@
 {
   "name": "pqr-machine",
-  "version": "5.5.1",
+  "version": "5.5.2",
   "description": "For the machine, at user scope: wait-long-jobs times a download, install, build or render once, waits once for its end and looks once. Does not bring the base.",
   "author": {
     "name": "Joao Peixoto",
